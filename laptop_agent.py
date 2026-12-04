@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -93,10 +94,11 @@ async def run_agent() -> None:
                                 pass
                         bat = psutil.sensors_battery()
                         gpu_temp_c = None
+                        nvidia_smi = shutil.which("nvidia-smi") or r"C:\Windows\System32\nvidia-smi.exe"
                         try:
                             out = subprocess.check_output(
-                                ["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"],
-                                timeout=1.5,
+                                [nvidia_smi, "--query-gpu=temperature.gpu", "--format=csv,noheader"],
+                                timeout=3.0,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                                 text=True,
                             ).strip()
@@ -104,11 +106,31 @@ async def run_agent() -> None:
                                 gpu_temp_c = int(float(out.splitlines()[0].strip()))
                         except Exception:
                             pass
+
+                        cpu_temp_c = None
+                        try:
+                            ps_cmd = (
+                                "$t = Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature "
+                                "-ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty CurrentTemperature; "
+                                "if ($t) { [math]::Round(($t / 10.0) - 273.15, 1) }"
+                            )
+                            tout = subprocess.check_output(
+                                ["powershell", "-NoProfile", "-Command", ps_cmd],
+                                timeout=3.0,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                                text=True,
+                            ).strip()
+                            if tout:
+                                cpu_temp_c = float(tout.splitlines()[0].strip())
+                        except Exception:
+                            pass
+
                         await ws.send(
                             json.dumps(
                                 {
                                     "type": "telemetry",
                                     "cpu_pct": round(cpu, 1),
+                                    "cpu_temp_c": cpu_temp_c,
                                     "ram_pct": round(vm.percent, 1),
                                     "ram_used_gb": round(vm.used / (1024**3), 1),
                                     "ram_total_gb": round(vm.total / (1024**3), 1),

@@ -376,13 +376,15 @@ async def run_chat_turn(user_text: str) -> str:
     if LAPTOP_WS is not None and LATEST_TELEMETRY:
         bat = LATEST_TELEMETRY.get("battery") or {}
         gpu_t = LATEST_TELEMETRY.get("gpu_temp_c")
+        cpu_t = LATEST_TELEMETRY.get("cpu_temp_c")
         gpu_str = f"{gpu_t}°C" if gpu_t is not None else "unavailable"
+        cpu_t_str = f"{cpu_t}°C" if cpu_t is not None else "unavailable (needs Admin/LibreHardwareMonitor)"
         telem_txt = (
             f"CPU Load: {LATEST_TELEMETRY.get('cpu_pct')}% | "
+            f"CPU Temp: {cpu_t_str} | "
             f"RAM: {LATEST_TELEMETRY.get('ram_used_gb')}/{LATEST_TELEMETRY.get('ram_total_gb')} GB ({LATEST_TELEMETRY.get('ram_pct')}%) | "
             f"GPU Temp: {gpu_str} | "
-            f"Battery: {bat.get('percent', '?')}% ({'plugged' if bat.get('plugged') else 'on battery'}) | "
-            f"CPU Temp sensor: Windows does not expose CPU temp without Admin/LibreHardwareMonitor."
+            f"Battery: {bat.get('percent', '?')}% ({'plugged' if bat.get('plugged') else 'on battery'})"
         )
     sys_msg = (
         SYSTEM_PROMPT
