@@ -308,6 +308,54 @@ CLOUD_TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "phone_screen_action",
+            "description": "Execute a global system action on the user's Android phone via Accessibility Service.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "enum": ["BACK", "HOME", "RECENTS", "NOTIFICATIONS", "LOCK_SCREEN", "TAKE_SCREENSHOT"],
+                    }
+                },
+                "required": ["command"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "phone_ui_action",
+            "description": "Control the Android phone UI via Accessibility Service: click an element by text, tap coordinates, type text, swipe, or send a WhatsApp message.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["click_text", "tap", "type_text", "swipe", "send_whatsapp"],
+                    },
+                    "text": {"type": "string", "description": "Text to click, text to type, or WhatsApp message body."},
+                    "target": {"type": "string", "description": "Phone number or contact for send_whatsapp."},
+                    "x": {"type": "integer", "description": "X coordinate for tap/swipe."},
+                    "y": {"type": "integer", "description": "Y coordinate for tap/swipe."},
+                    "x2": {"type": "integer", "description": "End X coordinate for swipe."},
+                    "y2": {"type": "integer", "description": "End Y coordinate for swipe."},
+                },
+                "required": ["action"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "speak_on_phone",
+            "description": "Speak a short message aloud on the user's Android phone.",
+            "parameters": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "open_folder",
             "description": "Open a Windows drive or folder on the user's laptop (e.g., 'D:\\', 'Downloads').",
             "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
@@ -363,6 +411,17 @@ async def execute_tool(name: str, raw_args: str | dict[str, Any]) -> str:
         return await send_phone_cmd({"action": "dial", "number": num})
     if name == "inspect_phone_screen":
         return await inspect_phone_screen(str(args.get("question", "Identify what is on my phone screen.")))
+    if name == "phone_screen_action":
+        return await send_phone_cmd({"action": "global_action", "command": str(args.get("command", "")).strip().upper()})
+    if name == "speak_on_phone":
+        return await send_phone_cmd({"action": "speak", "text": str(args.get("text", ""))})
+    if name == "phone_ui_action":
+        act = str(args.get("action", "")).strip()
+        payload: dict[str, Any] = {"action": act}
+        for k in ("text", "target", "x", "y", "x2", "y2"):
+            if k in args and args[k] is not None:
+                payload[k] = args[k]
+        return await send_phone_cmd(payload)
     return await call_laptop_tool(name, args)
 
 
