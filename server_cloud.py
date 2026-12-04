@@ -523,9 +523,32 @@ async def ws_phone(
                 if fut is not None and not fut.done():
                     fut.set_result(data if data.get("type") == "phone_screenshot" else {"error": data.get("message", "Error")})
                 continue
+            if data.get("type") == "notification" or "event_type" in data:
+                ev = data.get("event_type", data.get("type", "notification"))
+                sender = data.get("sender", data.get("app", ""))
+                title = data.get("title", "")
+                body = data.get("text", data.get("body", ""))
+                bat = data.get("battery_level")
+                if ev == "low_battery":
+                    notif_prompt = f"[Phone Notification] My phone battery dropped to {bat}%. Briefly alert me naturally."
+                elif ev == "missed_call":
+                    notif_prompt = f"[Phone Notification] I missed a call from {sender or 'Unknown'} ({body}). Tell me briefly."
+                else:
+                    notif_prompt = f"[Phone Notification - {ev}] From: {sender or title} | Title: {title} | Message: {body}. Read/summarize this notification to me briefly and naturally."
+                reply = await run_chat_turn(notif_prompt)
+                mp3 = await synthesize_hinglish_mp3(reply)
+                audio_b64 = base64.b64encode(mp3).decode("ascii") if mp3 else ""
+                await websocket.send_text(json.dumps({"action": "speak", "text": reply, "audio_mp3_b64": audio_b64}))
+                if audio_b64:
+                    await broadcast_ui({"type": "play_audio", "audio_mp3_b64": audio_b64})
+                continue
             if data.get("type") == "user_command" and data.get("text"):
                 reply = await run_chat_turn(str(data["text"]))
-                await websocket.send_text(json.dumps({"action": "speak", "text": reply}))
+                mp3 = await synthesize_hinglish_mp3(reply)
+                audio_b64 = base64.b64encode(mp3).decode("ascii") if mp3 else ""
+                await websocket.send_text(json.dumps({"action": "speak", "text": reply, "audio_mp3_b64": audio_b64}))
+                if audio_b64:
+                    await broadcast_ui({"type": "play_audio", "audio_mp3_b64": audio_b64})
     except WebSocketDisconnect:
         pass
     finally:
