@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="chat">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Sakhi — Personal AI Companion</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- =================================================================== -->
+  <!-- MODE 1: PIKA-STYLE MODERN AI CHAT UI                                -->
+  <!-- =================================================================== -->
+  <div id="chat-shell" class="chat-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <button id="btn-new-chat" class="side-btn side-btn-primary" type="button">
+          <span class="icon">+</span> New Chat
+        </button>
+        <button id="btn-switch-to-hud" class="side-btn" type="button">
+          <span class="icon">◎</span> Switch UI
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">RECENT</div>
+        <ul id="recent-list" class="recent-list">
+          <li class="recent-empty">No commands yet</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="phone-card">
+          <span id="chat-phone-dot" class="dot dot-off"></span>
+          <span id="chat-phone-text">Phone: Waiting</span>
+        </div>
+        <button id="btn-ring-phone" class="side-link" type="button">
+          <span>🔔</span> Ring My Phone
+        </button>
+        <button id="btn-stop-ai" class="side-link" type="button">
+          <span>⏹</span> Stop Speaking
+        </button>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="brand">
+          <span class="brand-name">Sakhi</span>
+          <span id="chat-status-dot" class="dot dot-off"></span>
+        </div>
+
+        <div class="header-controls">
+          <label class="listen-pill" for="mic-switch">
+            <span class="bolt">⚡</span>
+            <span>Always Listening</span>
+            <input id="mic-switch" type="checkbox" role="switch" aria-label="Toggle microphone listening">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+          <div id="voice-badge" class="voice-badge badge-off">
+            <span class="dot-mini"></span>
+            <span id="voice-badge-text">MIC OFF</span>
+          </div>
+        </div>
+      </header>
+
+      <section id="chat-viewport" class="chat-viewport">
+        <div id="hero-view" class="hero-view">
+          <h1 class="hero-title">Hello, Anni</h1>
+          <p class="hero-sub">Toggle <strong>Always Listening</strong> above to turn on your laptop mic</p>
+
+          <div class="try-block">
+            <div class="block-label">✦ TRY NOW</div>
+            <div class="chip-grid">
+              <button class="prompt-chip" type="button" data-prompt="Ring my phone right now.">Ring my phone</button>
+              <button class="prompt-chip" type="button" data-prompt="Search D drive for my resume PDF.">Search D drive files</button>
+              <button class="prompt-chip" type="button" data-prompt="What's on my screen right now?">What's on my screen?</button>
+              <button class="prompt-chip" type="button" data-prompt="Open Chrome.">Open Chrome</button>
+            </div>
+          </div>
+
+          <div class="try-block">
+            <div class="block-label">⚡ PHONE &amp; SYSTEM ACTIONS</div>
+            <div class="example-card">Turn on DND on my phone, set laptop volume to 40%, or check my disk space</div>
+          </div>
+        </div>
+
+        <div id="messages-list" class="messages-list" hidden></div>
+      </section>
+
+      <footer class="chat-composer-wrap">
+        <form id="chat-form" class="chat-composer">
+          <span class="composer-dot"></span>
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Message Sakhi..."
+            autocomplete="off"
+            aria-label="Message Sakhi"
+          >
+          <button id="btn-composer-mic" class="composer-mic" type="button" title="Toggle Microphone" aria-label="Toggle Microphone">
+            🎙
+          </button>
+          <button class="composer-cmd" type="submit">CMD</button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODE 2: JARVIS SCI-FI HUD UI                                        -->
+  <!-- =================================================================== -->
+  <div id="hud-shell" class="hud-shell" hidden>
+    <header class="hud-topbar">
+      <div class="hud-quickbar">
+        <button class="hud-tab" type="button" data-prompt="Open Chrome.">Chrome</button>
+        <button class="hud-tab" type="button" data-prompt="Open VS Code.">VS Code</button>
+        <button class="hud-tab" type="button" data-prompt="Open Spotify.">Spotify</button>
+        <button class="hud-tab" type="button" data-prompt="Open Terminal.">Terminal</button>
+        <button class="hud-tab" type="button" data-prompt="Ring my phone.">Ring Phone</button>
+        <button class="hud-tab" type="button" data-prompt="Turn on DND on my phone.">DND On</button>
+        <button class="hud-tab" type="button" data-prompt="Turn off DND on my phone.">DND Off</button>
+      </div>
+      <button id="btn-switch-to-chat" class="hud-switch-btn" type="button">SWITCH UI</button>
+    </header>
+
+    <div class="hud-grid">
+      <!-- Left Telemetry Column -->
+      <section class="hud-col">
+        <div class="hud-panel">
+          <div class="hud-panel-head">SYSTEM DISPLAY</div>
+          <div class="hud-subhead">CPU HISTOGRAM</div>
+          <canvas id="hud-cpu-chart" width="280" height="68" class="hud-canvas"></canvas>
+          <div class="hud-clock-row">
+            <div id="hud-clock" class="hud-red-clock">00:00:00</div>
+            <div class="hud-cpu-meta">
+              <div>CPU LOAD: <span id="hud-cpu-val">0%</span></div>
+              <div>NET IN: <span id="hud-net-in">0 KB/s</span></div>
+              <div>NET OUT: <span id="hud-net-out">0 KB/s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-panel-alert">
+          <div class="hud-panel-head hud-head-red">MEMORY CONCENTRATION</div>
+          <div class="hud-mem-row">
+            <div class="hud-mem-big">
+              <span id="hud-ram-pct">0%</span>
+              <small>USED RAM</small>
+            </div>
+            <div class="hud-mem-bars">
+              <div class="hud-bar-label">USED (<span id="hud-ram-used">0</span> GB)</div>
+              <div class="hud-seg-bar"><div id="hud-ram-fill" class="hud-seg-fill fill-red" style="width: 0%"></div></div>
+              <div class="hud-bar-label">TOTAL (<span id="hud-ram-total">16</span> GB)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-notes">
+          <div class="hud-panel-head">LIVE LOG &amp; NOTES</div>
+          <div id="hud-transcript" class="hud-transcript">System online. Mic is OFF. Click reactor core to activate voice.</div>
+        </div>
+      </section>
+
+      <!-- Center Arc Reactor Column -->
+      <section class="hud-center">
+        <div id="hud-reactor-btn" class="reactor-wrap state-off" role="button" tabindex="0" aria-label="Toggle Microphone">
+          <svg class="reactor-svg" viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="136" class="ring ring-outer" />
+            <circle cx="150" cy="150" r="116" class="ring ring-ticks" />
+            <circle cx="150" cy="150" r="94" class="ring ring-mid" />
+            <circle cx="150" cy="150" r="68" class="ring ring-inner" />
+          </svg>
+          <div class="reactor-core">
+            <div class="reactor-title">SAKHI</div>
+            <div id="hud-reactor-state" class="reactor-state">MIC OFF</div>
+          </div>
+        </div>
+
+        <form id="hud-form" class="hud-cmd-form">
+          <input id="hud-input" type="text" placeholder="Enter voice or text command..." autocomplete="off">
+          <button type="submit">EXEC</button>
+        </form>
+      </section>
+
+      <!-- Right Locator & Controls Column -->
+      <section class="hud-col">
+        <div class="hud-panel">
+          <div class="hud-panel-head">NAVIGATOR LOCATOR</div>
+          <div id="hud-disks" class="hud-disks">
+            <div class="disk-row">
+              <span class="disk-pct">--%</span>
+              <span class="disk-name">DRIVE C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="hud-panel-head">PHONE BRIDGE &amp; POWER</div>
+          <div class="hud-status-line">
+            <span>ANDROID LINK</span>
+            <span id="hud-phone-status" class="hud-badge-off">WAITING</span>
+          </div>
+          <div class="hud-bar-label">BATTERY <span id="hud-bat-pct">--%</span></div>
+          <div class="hud-seg-bar"><div id="hud-bat-fill" class="hud-seg-fill fill-green" style="width: 80%"></div></div>
+        </div>
+
+        <div class="hud-orbs">
+          <button id="hud-orb-switch" class="hud-orb" type="button" title="Switch to Chat UI">💬</button>
+          <button id="hud-orb-mic" class="hud-orb orb-mic" type="button" title="Toggle Microphone">⏻</button>
+          <button id="hud-orb-stop" class="hud-orb" type="button" title="Stop Speaking">⏸</button>
+          <button id="hud-orb-clear" class="hud-orb" type="button" title="New Chat">↻</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "tasks": [
+    {
+      "id": "welcome-1",
+      "title": "Test CompanionAssistant Phase 2 proactive check-in",
+      "due_at": "",
+      "done": true,
+      "reminded": true
+    }
+  ]
+}

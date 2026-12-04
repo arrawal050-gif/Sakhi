@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: sakhi-cloud-backend
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BRIDGE_AUTH_TOKEN
+        value: default_secret_token
+      - key: GEMINI_API_KEY_1
+        sync: false
+      - key: GEMINI_API_KEY_2
+        sync: false
+      - key: NVIDIA_API_KEY_1
+        sync: false
+      - key: NVIDIA_API_KEY_2
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
