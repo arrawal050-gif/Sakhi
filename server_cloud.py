@@ -171,6 +171,7 @@ def _profile_summary() -> str:
 # ---------------------------------------------------------------------------
 PHONE_WS: WebSocket | None = None
 LAPTOP_WS: WebSocket | None = None
+LATEST_TELEMETRY: dict[str, Any] = {}
 UI_CLIENTS: set[WebSocket] = set()
 PENDING_RPC: dict[str, asyncio.Future[dict[str, Any]]] = {}
 
@@ -371,7 +372,23 @@ async def execute_tool(name: str, raw_args: str | dict[str, Any]) -> str:
 async def run_chat_turn(user_text: str) -> str:
     t0 = time.perf_counter()
     profile_txt = _profile_summary()
-    sys_msg = SYSTEM_PROMPT + (f"\n[Long-Term Memory]\n{profile_txt}" if profile_txt else "")
+    telem_txt = ""
+    if LAPTOP_WS is not None and LATEST_TELEMETRY:
+        bat = LATEST_TELEMETRY.get("battery") or {}
+        gpu_t = LATEST_TELEMETRY.get("gpu_temp_c")
+        gpu_str = f"{gpu_t}°C" if gpu_t is not None else "unavailable"
+        telem_txt = (
+            f"CPU Load: {LATEST_TELEMETRY.get('cpu_pct')}% | "
+            f"RAM: {LATEST_TELEMETRY.get('ram_used_gb')}/{LATEST_TELEMETRY.get('ram_total_gb')} GB ({LATEST_TELEMETRY.get('ram_pct')}%) | "
+            f"GPU Temp: {gpu_str} | "
+            f"Battery: {bat.get('percent', '?')}% ({'plugged' if bat.get('plugged') else 'on battery'}) | "
+            f"CPU Temp sensor: Windows does not expose CPU temp without Admin/LibreHardwareMonitor."
+        )
+    sys_msg = (
+        SYSTEM_PROMPT
+        + (f"\n[Long-Term Memory]\n{profile_txt}" if profile_txt else "")
+        + (f"\n[Live Laptop Status]\n{telem_txt}" if telem_txt else "")
+    )
 
     messages: list[dict[str, Any]] = [{"role": "system", "content": sys_msg}]
     for item in CHAT_HISTORY[-16:]:
@@ -579,12 +596,15 @@ async def ws_laptop(
                 if fut is not None and not fut.done():
                     fut.set_result(data)
             elif data.get("type") == "telemetry":
+                LATEST_TELEMETRY.clear()
+                LATEST_TELEMETRY.update(data)
                 await broadcast_ui(data)
     except WebSocketDisconnect:
         pass
     finally:
         if LAPTOP_WS == websocket:
             LAPTOP_WS = None
+            LATEST_TELEMETRY.clear()
 
 
 @app.websocket("/ws/ui")
